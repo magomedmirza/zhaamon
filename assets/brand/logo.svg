@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="500" height="500">
+  <!-- Master emblem neo-brutalism tema gelap, dipusatkan untuk ikon. -->
+  <g stroke="#F5F0E8" stroke-width="9" stroke-linejoin="miter" transform="translate(88,93)">
+    <path d="M48 56 H250 L278 84 V260 H48 Z" fill="#FFDF5D" transform="translate(8 8)" stroke="#FFDF5D"/>
+    <path d="M38 46 H240 L268 74 V250 H38 Z" fill="#242424"/>
+    <path d="M60 68 H218 L155 132 H226 L78 228 H60 L60 190 L139 144 H60 L116 88 H60 Z" fill="#FFDF5D" stroke="none"/>
+    <path d="M60 68 H116 L60 124 Z" fill="#FF7959" stroke="none"/>
+    <path d="M60 68 H218 L155 132 H226 L78 228 H60 L60 190 L139 144 H60 L116 88 H60 Z" fill="none" stroke="#171717" stroke-width="8"/>
+  </g>
+</svg>

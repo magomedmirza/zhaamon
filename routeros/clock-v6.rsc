@@ -1,0 +1,15 @@
+:local zDate [/system clock get date];
+:local zTime [/system clock get time];
+:local zOffset [:tonum [/system clock get gmt-offset]];
+:if ($zDate != [/system clock get date]) do={ :error "Clock crossed midnight" };
+:local yearNum [:tonum [:pick $zDate 7 11]];
+:local dayNum [:tonum [:pick $zDate 4 6]];
+:local monthPos [:find "janfebmaraprmayjunjulaugsepoctnovdec" [:pick $zDate 0 3]];
+:if (([:typeof $monthPos] != "num") || ([:typeof $zOffset] != "num") || ($yearNum < 2000)) do={ :error "Invalid router clock" };
+:local monthNum (($monthPos / 3) + 1);
+:if ($monthNum < 3) do={ :set yearNum ($yearNum - 1); :set monthNum ($monthNum + 12) };
+:local epochDays ((365 * $yearNum) + ($yearNum / 4) - ($yearNum / 100) + ($yearNum / 400) + ((153 * ($monthNum - 3) + 2) / 5) + $dayNum - 719469);
+:if ($zOffset > 86400) do={ :set zOffset ($zOffset - 4294967296) };
+:local utcTime ([:totime ($epochDays . "d")] + [:totime $zTime]);
+:if ($zOffset < 0) do={ :return ($utcTime + [:totime ((0 - $zOffset) . "s")]) };
+:return ($utcTime - [:totime ($zOffset . "s")]);

@@ -1,0 +1,18 @@
+# Android build outputs (dibuat ulang oleh scripts/build-android.sh)
+.gradle/
+build/
+app/build/
+.kotlin/
+
+# Binary Rust hasil build — dikemas oleh scripts/build-android.sh,
+# tidak di-commit supaya tidak ada .so basi di repo.
+app/src/main/jniLibs/
+
+# Versi yang di-generate dari Cargo.toml oleh scripts/build-android.sh
+version.properties
+
+# Konfigurasi lokal mesin
+local.properties
+.idea/
+*.iml
+captures/

@@ -1,0 +1,32 @@
+[package]
+name = "zhaamon-server"
+version = "0.1.0"
+description = "ZhaaMon HTTP server — MVP untuk dijalankan di Android (ARM64)"
+authors = ["nikokevin29"]
+license = "MIT"
+edition = "2021"
+rust-version = "1.89"
+
+[dependencies]
+axum = "0.8"
+# TimeoutLayer (jaring terakhir batas waktu HTTP) + ServiceBuilder.
+tower = { version = "0.5", features = ["timeout"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "io-util", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# ID router (uuid v4) — dulu memakai timestamp milidetik yang bisa bentrok.
+uuid = { version = "1", features = ["v4"] }
+# TLS untuk API-SSL RouterOS (port 8729, sertifikat self-signed)
+# default-features = false supaya hanya pakai "ring" (hindari konflik CryptoProvider)
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ring = "0.17"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+strip = true
+lto = true
+opt-level = "z"
+codegen-units = 1
