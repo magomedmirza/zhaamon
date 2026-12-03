@@ -1,45 +1,57 @@
-# ZhaaMon
+<p align="center">
+  <strong>English</strong> | <a href="README.id.md">Bahasa Indonesia</a>
+</p>
 
-![ZhaaMon Logo](logo-light.png)
+<p align="center">
+  <img src="logo-light.png" alt="ZhaaMon Logo" width="220" />
+</p>
 
-Aplikasi manajemen hotspot MikroTik ringan untuk Android dan desktop. Kelola router, profil, voucher, binding, queue, dan monitoring hotspot dari perangkat Anda.
+<h1 align="center">ZhaaMon</h1>
 
-## Fitur
+<p align="center">
+  A lightweight MikroTik hotspot management app for Android and desktop.
+</p>
 
-- **Router Management** - Tambah, ubah, hapus router MikroTik dengan koneksi aman
-- **RouterOS 6 dan 7** - Deteksi keluarga versi per router; skrip, jadwal, NTP, dan on-login menyesuaikan sintaks ROS6 atau ROS7
-- **Hotspot Profiles** - Kelola template limit uptime, masa berlaku, dan kuota voucher di MikroTik
-- **Voucher Generation** - Buat voucher batch dengan limit uptime dan kuota data
-- **Otomasi RouterOS** - Pemeriksaan masa berlaku voucher, pembersihan voucher kedaluwarsa, reboot harian, dan sinkronisasi limit IP binding
-- **Active Sessions** - Lihat & kick sesi pengguna aktif
-- **Device Management** - Kelola hosts, cookies, IP bindings
-- **Mode Demo** - Coba seluruh UI tanpa router MikroTik lewat demo RouterOS 6 dan RouterOS 7 (data sementara, tidak disimpan)
-- **Responsive Design** - UI responsif untuk desktop dan mobile
-- **Dua Bahasa** - Bahasa Indonesia dan Inggris di 17 rute, dengan pemilih di topbar dan sheet menu
+ZhaaMon helps you manage routers, hotspot profiles, vouchers, bindings, queues,
+and monitoring from your own device.
 
-## Status Rilis
+## Features
 
-- **Versi**: 0.1.0. Source siap dipublikasikan dengan checklist di
+- **Router Management** - Add, edit, and remove MikroTik routers with secure connections.
+- **RouterOS 6 and 7** - Detects the router version family; scripts, schedules, NTP, and on-login adapt to ROS6 or ROS7 syntax.
+- **Hotspot Profiles** - Manage uptime limit, validity, and voucher quota templates on MikroTik.
+- **Voucher Generation** - Create voucher batches with uptime and data limits.
+- **RouterOS Automation** - Voucher expiry checks, expired voucher cleanup, daily reboot, and IP binding limit sync.
+- **Active Sessions** - View and disconnect active user sessions.
+- **Device Management** - Manage hosts, cookies, and IP bindings.
+- **Demo Mode** - Try the full UI without a MikroTik router using RouterOS 6 and RouterOS 7 demos (temporary, not saved).
+- **Responsive Design** - Works on desktop and mobile screens.
+- **Two Languages** - Indonesian and English across 17 routes, with a language switcher in the top bar and menu sheet.
+
+On the **Hosts** page, device names come from ARP hostname, active DHCP lease, or
+ARP comment matching the IP and MAC. Click the host name, or the MAC if the name
+is empty, to open **Add IP Binding** with MAC and IP prefilled. If a binding
+already exists, the click opens **Edit**.
+
+## Release Status
+
+- **Version**: 0.1.0. Source is ready to publish with the checklist in
   `docs/PUBLISHING.md`.
-- **Desktop**: binary release dapat dibangun dengan `cargo build --release`.
-- **Android**: APK debug dapat dipasang untuk pengujian. APK release masih
-  unsigned, jadi belum siap untuk distribusi.
-- **Google Play**: belum siap. `targetSdk` masih 35, sedangkan Google Play
-  mensyaratkan API 36 untuk aplikasi baru dan update sejak 31 Agustus 2026.
-  Keystore, AAB, privacy policy, dan aset listing juga belum ada.
-- **Batas pengujian**: ikon launcher, pembaca layar, dan sentuhan pada perangkat
-  fisik belum diverifikasi. Lihat `docs/quality/final-gate.md`.
+- **Desktop**: release binary can be built with `cargo build --release`.
+- **Android**: debug APK can be installed for testing. The release APK is still
+  unsigned, so it is not ready for distribution.
+- **Google Play**: not ready. `targetSdk` is still 35, while Google Play
+  requires API 36 for new apps and updates starting August 31, 2026.
+  Keystore, AAB, privacy policy, and store listing assets are not ready yet.
+- **Testing limits**: launcher icon on a real Android device, real screen
+  reader behavior, and real touch behavior have not been verified. See
+  `docs/quality/final-gate.md`.
 
-Di halaman **Hosts**, nama perangkat diambil dari hostname ARP, DHCP lease
-aktif, atau komentar ARP yang cocok dengan IP dan MAC. Klik nama host, atau
-MAC jika namanya kosong, untuk membuka formulir **Tambah IP Binding** dengan
-MAC dan IP terisi. Jika binding sudah ada, klik membuka formulir **Ubah**.
+## Requirements
 
-## Requirement
-
-- **Rust** 1.89 atau lebih tinggi
-- **RouterOS** 6.49.x dan 7.x untuk pengelolaan hotspot melalui API biner. ZhaaMon mendeteksi keluarga versi per router (`ros6`, `ros7`, `ros8plus`) lewat `/system/resource/print`. Perilaku khusus versi diletakkan di adapter service, bukan endpoint/UI terpisah, supaya ROS 8+ bisa ditambah tanpa duplikasi penuh. Saat ini ROS 8+ masih ditolak dengan pesan yang jelas sampai perilakunya diverifikasi. Di halaman NTP Client, pilih **Atur SNTP** untuk mengubah Primary NTP dan Secondary NTP pada v6. Tombol **Pasang ZhaaMon** di halaman Script Router atau Jadwal memilih skrip kedaluwarsa dan cleanup sesuai versi. User API perlu izin baca `system` agar deteksi versi, NTP, profil, setup, dan template script berfungsi.
-- **Python** 3.8+ (opsional, hanya untuk `scripts/uji-kill9.sh`)
+- **Rust** 1.89 or newer
+- **RouterOS** 6.49.x and 7.x for hotspot management through the binary API. ZhaaMon detects the router version family (`ros6`, `ros7`, `ros8plus`) via `/system/resource/print`. Version-specific behavior lives in service adapters, not separate endpoints/UI, so ROS 8+ can be added without full duplication. ROS 8+ is currently rejected with a clear message until its behavior is verified. On the NTP Client page, choose **Set SNTP** to change Primary NTP and Secondary NTP on v6. The **Install ZhaaMon** button on the Router Script or Scheduler page selects the expiry and cleanup scripts for the detected version. The API user needs read access to `system` so version detection, NTP, profiles, setup, and script templates work.
+- **Python** 3.8+ (optional, only for `scripts/uji-kill9.sh`)
 
 ## Build
 
@@ -50,13 +62,14 @@ cargo build --release
 ./target/release/zhaamon-server --bind 127.0.0.1 --port 8788
 ```
 
-Buka `http://localhost:8788` di browser. Server menerima koneksi loopback saja.
-Untuk akses dari komputer lain, gunakan tunnel SSH terautentikasi dengan
-`ssh -L 127.0.0.1:8788:127.0.0.1:8788 user@host-server`, lalu buka alamat yang sama.
+Open `http://localhost:8788` in a browser. The server accepts loopback
+connections only. For access from another computer, use an authenticated SSH
+tunnel with `ssh -L 127.0.0.1:8788:127.0.0.1:8788 user@server-host`, then open
+the same address.
 
 ### Android
 
-Build APK rilis (unsigned) dengan Gradle. Gunakan JDK 17:
+Build the release APK (unsigned) with Gradle. Use JDK 17:
 
 ```bash
 export JAVA_HOME=/path/to/jdk-17
@@ -64,71 +77,73 @@ cd android
 ./gradlew assembleRelease
 ```
 
-Hasilnya ada di `android/app/build/outputs/apk/release/app-release-unsigned.apk`.
+The output is at `android/app/build/outputs/apk/release/app-release-unsigned.apk`.
 
-Untuk APK yang memuat JS dan Rust terbaru, bangun ulang binary lalu APK debug:
+For an APK that includes the latest JS and Rust, rebuild the binary and debug APK:
 
 ```bash
-./scripts/build-android.sh          # binary Rust + APK debug
-./scripts/build-android.sh --rust   # binary Rust saja
-./scripts/build-android.sh --apk    # APK debug saja
+./scripts/build-android.sh          # Rust binary + debug APK
+./scripts/build-android.sh --rust   # Rust binary only
+./scripts/build-android.sh --apk    # debug APK only
 ```
 
-Skrip menyalin binary ke
-`android/app/src/main/jniLibs/arm64-v8a/libzhaamon_server.so` dan otomatis
-memakai `~/android-tools/jdk-17*` bila tersedia. Hasil APK ada di
+The script copies the binary to
+`android/app/src/main/jniLibs/arm64-v8a/libzhaamon_server.so` and automatically
+uses `~/android-tools/jdk-17*` when available. The APK output is at
 `android/app/build/outputs/apk/debug/app-debug.apk`.
 
-> **JDK:** Gradle 8.10.2 dengan Kotlin DSL gagal pada JDK 27 dengan pesan
-> `IllegalArgumentException: 27.0.1.1`. Set `JAVA_HOME` ke JDK 17 bila `java`
-> di PATH menunjuk versi yang lebih baru.
+> **JDK:** Gradle 8.10.2 with Kotlin DSL fails on JDK 27 with
+> `IllegalArgumentException: 27.0.1.1`. Set `JAVA_HOME` to JDK 17 if `java` in
+> PATH points to a newer version.
 
-### Kompatibilitas APK
+### APK Compatibility
 
-- Versi APK mengikuti `Cargo.toml` lewat `android/version.properties` yang
-  dihasilkan oleh `scripts/build-android.sh`.
-- Minimum Android 7.0 (API 24), target SDK 35, dan hanya `arm64-v8a`. HP 32-bit
-  atau x86 tidak didukung.
-- APK menjalankan server Rust `libzhaamon_server.so` di dalam aplikasi tanpa
-  root dan tanpa Termux. WebView memuat `http://127.0.0.1:8788`, bukan browser
-  eksternal. Jembatan `Android.*` dipakai untuk cetak, bagikan, dan simpan CSV.
-- UI, katalog bahasa, logo, dan aset lain disematkan saat kompilasi. Setiap
-  perubahan JS/CSS/Rust perlu `scripts/build-android.sh` lalu
-  `assembleRelease` supaya APK tidak memuat aset lama.
-- Pengelolaan hotspot memakai adapter versi: kompatibel RouterOS 6.49.x dan 7.x. RouterOS 8+ sementara ditolak sampai perilakunya diverifikasi. User API perlu izin baca `system` untuk deteksi versi.
-- Hasil `assembleRelease` belum ditandatangani. Untuk distribusi, tandatangani
-  APK dengan keystore sendiri.
+- APK version follows `Cargo.toml` through `android/version.properties`
+  generated by `scripts/build-android.sh`.
+- Minimum Android 7.0 (API 24), target SDK 35, and `arm64-v8a` only. 32-bit or
+  x86 phones are not supported.
+- The APK runs the Rust server `libzhaamon_server.so` inside the app without
+  root and without Termux. WebView loads `http://127.0.0.1:8788`, not an
+  external browser. The `Android.*` bridge is used for print, share, and save CSV.
+- UI, language catalogs, logos, and other assets are embedded at compile time.
+  Every JS/CSS/Rust change needs `scripts/build-android.sh` and then
+  `assembleRelease` so the APK does not ship stale assets.
+- Hotspot management uses a version adapter: compatible with RouterOS 6.49.x
+  and 7.x. RouterOS 8+ is temporarily rejected until its behavior is verified.
+  The API user needs read access to `system` for version detection.
+- The `assembleRelease` output is unsigned. For distribution, sign the APK with
+  your own keystore.
 
-## Bahasa dan i18n
+## Language and i18n
 
-Katalog terjemahan ada di `static/js/i18n/id.js` dan `static/js/i18n/en.js`.
-Kedua katalog memiliki 722 key dan placeholder yang sama. Pemilih bahasa ada di
-topbar dan sheet **Semua menu**. Pilihan tersimpan di
-`localStorage['zhaamon-locale']`; bila kosong, awalan `navigator.language`
-menentukan bahasa awal. `<html lang>` dan seluruh rute ikut berubah tanpa reload.
+Translation catalogs are in `static/js/i18n/id.js` and `static/js/i18n/en.js`.
+Both catalogs have 722 keys with matching placeholders. The language switcher is
+in the top bar and the **All menu** sheet. The choice is stored in
+`localStorage['zhaamon-locale']`; if empty, the `navigator.language` prefix
+determines the initial language. `<html lang>` and all routes update without reload.
 
-Di APK, pilihan bahasa native tersimpan di SharedPreferences `zhaamon`, key
-`locale`. Web UI menyamakannya lewat `Android.setLocale(locale)`. Tanpa pilihan,
-bahasa native mengikuti `Locale.getDefault().language`.
+In the APK, the native language choice is stored in SharedPreferences `zhaamon`,
+key `locale`. The Web UI syncs it through `Android.setLocale(locale)`. Without a
+choice, native language follows `Locale.getDefault().language`.
 
-Logo UI juga mengikuti tema. `/logo.png` dipakai pada tema gelap dan
-`/logo-light.png` pada tema terang. Keduanya dihasilkan dari emblem SVG di
-`assets/brand/` oleh `scripts/gen-icons.sh`. Skrip itu memotong ruang kosong di
-sekitar emblem agar logo header tidak terlihat kecil: 48 px di topbar desktop,
-46 px pada layar sampai 859 px, 44 px pada layar sampai 480 px, dan 112 px di
-halaman Tentang. Favicon dan ikon PWA memakai emblem yang sama.
+The UI logo also follows the theme. `/logo.png` is used on dark theme and
+`/logo-light.png` on light theme. Both are generated from SVG emblems in
+`assets/brand/` by `scripts/gen-icons.sh`. The script trims empty space around
+the emblem so the header logo does not look small: 48 px on desktop top bar,
+46 px up to 859 px screens, 44 px up to 480 px screens, and 112 px on the About
+page. Favicon and PWA icons use the same emblem.
 
-Backend tetap mengirim teks Bahasa Indonesia sebagai fallback. Respons galat
-menambahkan `i18n: {key, params}`. Payload sukses tertentu menambahkan
-`warnings_i18n` atau `catatan_i18n` yang sejajar indeksnya dengan `warnings`
-atau `catatan`. Klien lama tetap menerima field teks lama seperti sebelumnya.
+The backend still sends Indonesian text as fallback. Error responses add
+`i18n: {key, params}`. Certain success payloads add `warnings_i18n` or
+`catatan_i18n` aligned by index with `warnings` or `catatan`. Old clients still
+receive the old text fields as before.
 
-## Konfigurasi
+## Configuration
 
 ### Environment Variables
 
-- `ZHAAMON_DATA_DIR` - Lokasi folder data (default: `~/.local/share/zhaamon`)
-- `XDG_DATA_HOME` - Fallback jika `ZHAAMON_DATA_DIR` tidak set
+- `ZHAAMON_DATA_DIR` - Data folder location (default: `~/.local/share/zhaamon`)
+- `XDG_DATA_HOME` - Fallback if `ZHAAMON_DATA_DIR` is not set
 
 ### CLI Options
 
@@ -140,140 +155,138 @@ atau `catatan`. Klien lama tetap menerima field teks lama seperti sebelumnya.
   --attempt-timeout 20
 ```
 
-## Penyimpanan Data
+## Data Storage
 
-Server menyimpan berkas berikut di perangkat:
+The server stores the following files on the device:
 
-- `routers.json` - Daftar router (kredensial, koneksi)
-- `profile-meta.json` - Metadata cadangan untuk profil lama
-- `server.log` - Log aplikasi (Android)
+- `routers.json` - Router list (credentials, connection)
+- `profile-meta.json` - Backup metadata for old profiles
+- `server.log` - App log (Android)
 
-Folder data:
+Data folder:
 - **Desktop**: `~/.local/share/zhaamon`
 - **Android**: `/data/data/zhaamon.zhaa.web.id/files/`
 
-## Profil dan Voucher Hotspot
+## Hotspot Profiles and Vouchers
 
-- **Limit uptime** adalah total waktu online. Saat membuat batch, ZhaaMon membaca template satu kali dan mengirim `limit-uptime` serta `limit-bytes-*` pada setiap perintah tambah user hotspot.
-- **Masa berlaku** dihitung sejak login pertama dan terus berjalan saat user offline. Jika diisi, skrip `on-login` mencatat waktu kedaluwarsa dalam komentar user berformat `ZHAAEXP=<waktu>`. Skrip mengisi komentar yang kosong dan mempertahankan penanda yang sudah ada.
-- **Template voucher** disimpan pada baris komentar `# ZhaaMon profile v1 ...` di awal `on-login` profil MikroTik. Formulir profil dan generator membaca template yang sama lewat setiap IP yang menuju MikroTik tersebut.
+- **Uptime limit** is total online time. When creating a batch, ZhaaMon reads the template once and sends `limit-uptime` and `limit-bytes-*` on every hotspot user add command.
+- **Validity** is counted from first login and keeps running while the user is offline. If filled, the `on-login` script records expiry time in the user comment as `ZHAAEXP=<time>`. The script fills empty comments and preserves existing markers.
+- **Voucher template** is stored in the comment line `# ZhaaMon profile v1 ...` at the start of the MikroTik profile `on-login`. The profile form and generator read the same template through every IP that points to that MikroTik.
 
-Untuk profil lama, buka **Profil Pengguna** dari entri router yang masih memiliki
-metadata lokal, periksa limit uptime, kuota, dan masa berlaku, lalu simpan profil.
-Gunakan **Kelola Router -> Hubungkan profil** jika metadata lokal lama perlu
-dibaca dari alamat lain sebelum profil disimpan. Jika aplikasi menampilkan
-**Perlu disimpan**, lengkapi template sebelum membuat voucher.
+For old profiles, open **User Profiles** from a router entry that still has
+local metadata, check uptime limit, quota, and validity, then save the profile.
+Use **Manage Router -> Link profiles** if old local metadata needs to be read
+from another address before saving the profile. If the app shows
+**Needs saving**, complete the template before creating vouchers.
 
-## Script dan Jadwal RouterOS
+## RouterOS Scripts and Schedules
 
-Di **Sistem -> NTP Client**, tambahkan alamat server NTP, aktifkan klien, lalu
-muat ulang hingga status **Sinkron** sebelum voucher pertama dipakai. Server
-statis dapat diubah atau dihapus. Server dinamis, misalnya dari DHCP, tampil
-untuk pemeriksaan. Isi **Masa berlaku voucher** di **Profil Pengguna** jika paket perlu
-kedaluwarsa berdasarkan waktu kalender. Klik **Pasang ZhaaMon** dari halaman
-**Jadwal** atau **Script Router** untuk memasang otomasi berikut.
+In **System -> NTP Client**, add NTP server addresses, enable the client, then
+reload until status is **Synced** before the first voucher is used. Static
+servers can be changed or removed. Dynamic servers, for example from DHCP, are
+shown for inspection. Fill **Voucher validity** in **User Profiles** if a package
+must expire by calendar time. Click **Install ZhaaMon** from the
+**Scheduler** or **Router Scripts** page to install the following automation.
 
-| Script | Jadwal | Tindakan |
+| Script | Schedule | Action |
 | --- | --- | --- |
-| `ZhaaMon-Voucher-Expiry` | Tiap 1 menit | Menonaktifkan voucher dengan penanda `ZHAAEXP` yang valid dan telah lewat, lalu memutus sesi aktifnya. |
-| `ZhaaMon-Cleanup-Disabled` | Tiap 7 hari pukul 00:00 | Menghapus voucher nonaktif dengan penanda `ZHAAEXP` yang valid dan telah lewat. |
-| `ZhaaMon-Auto-Reboot` | Setiap hari pukul 04:00 | Me-reboot router. |
-| `ZhaaMon-Binding-Limit-Sync` | Awalnya tiap 1 menit, bisa diubah di **Sistem -> Jadwal** | Memperbarui target queue saat IP berubah dan menghapus queue bertag MAC ZhaaMon jika binding-nya sudah dihapus. |
+| `ZhaaMon-Voucher-Expiry` | Every 1 minute | Disables vouchers with a valid passed `ZHAAEXP` marker, then disconnects active sessions. |
+| `ZhaaMon-Cleanup-Disabled` | Every 7 days at 00:00 | Removes disabled vouchers with a valid passed `ZHAAEXP` marker. |
+| `ZhaaMon-Auto-Reboot` | Every day at 04:00 | Reboots the router. |
+| `ZhaaMon-Binding-Limit-Sync` | Initially every 1 minute, can be changed in **System -> Scheduler** | Updates queue target when IP changes and removes ZhaaMon MAC-tagged queues when the binding is removed. |
 
-Di **IP Binding**, gunakan **Jalankan auto-sync sekarang** untuk menjalankan
-script yang terpasang sekali dengan tetap memakai isi script dan interval jadwal router.
+In **IP Binding**, use **Run auto-sync now** to run the installed script once
+while keeping the router's script content and schedule interval.
 
-Queue limit memakai komentar `ZhaaMon-Binding:<MAC>`, misalnya
-`ZhaaMon-Binding:AA:BB:CC:00:01:30`. Untuk queue lama dengan tag ID seperti
-`ZhaaMon-Binding:*2`, pilih **Aktifkan dukungan tag MAC** jika tombol itu muncul,
-lalu buka **Atur limit** pada binding terkait dan simpan ulang. ZhaaMon mengubah
-komentar pada queue yang sama jika targetnya cocok. Jika ada konflik, periksa
-queue terkait di MikroTik sebelum melanjutkan. Untuk script kustom, pastikan
-script tersebut membaca tag berbasis MAC sebelum mengganti komentar queue.
+Queue limits use comment `ZhaaMon-Binding:<MAC>`, for example
+`ZhaaMon-Binding:AA:BB:CC:00:01:30`. For old queues with ID tags like
+`ZhaaMon-Binding:*2`, choose **Enable MAC tag support** if the button appears,
+then open **Set limit** on the related binding and save again. ZhaaMon changes
+the comment on the same queue if the target matches. If there is a conflict,
+check the related queue in MikroTik before continuing. For custom scripts, make
+sure they read MAC-based tags before replacing queue comments.
 
-Jika muncul **Perbaiki script auto-sync**, gunakan tombol itu untuk memperbaiki
-sintaks script MAC standar yang terpasang. Setelah perbaikan, jalankan script
-dengan **Jalankan auto-sync sekarang**.
+If **Fix auto-sync script** appears, use it to fix the installed standard MAC
+script syntax. After fixing, run the script with **Run auto-sync now**.
 
-Jika script lama sudah mendukung MAC, pilih **Aktifkan pembersihan queue** untuk
-memperbarui isinya sambil mempertahankan interval scheduler. Pembersihan memakai
-tag `ZhaaMon-Binding:<MAC>` yang ditulis ZhaaMon. Queue bertag ID lama seperti
-`ZhaaMon-Binding:*2` perlu dimigrasikan lewat **Atur limit** agar ikut dibersihkan.
+If an old script already supports MAC, choose **Enable queue cleanup** to update
+its content while keeping the scheduler interval. Cleanup uses the
+`ZhaaMon-Binding:<MAC>` tag written by ZhaaMon. Old ID-tagged queues like
+`ZhaaMon-Binding:*2` need to be migrated through **Set limit** to be cleaned up.
 
-Halaman **Hotspot -> Queues** menampilkan seluruh simple queue dan mendeteksi empat
-penyebab limit terasa "jebol": target masih placeholder `192.0.2.1/32`, aturan
-`fasttrack-connection` yang aktif, profil/voucher yang masih memakai `rate-limit`
-saat queue binding aktif, serta kuota bytes/uptime yang habis tetapi sesi masih
-terhubung. Target placeholder bisa diperbaiki lewat **Jalankan auto-sync**;
-sesi yang kuotanya habis bisa diputus dari halaman ini. Dua gejala lainnya
-memakai panduan karena menyangkut konfigurasi router/profil. Tindakan perbaikan
-tidak mengubah script atau jadwal yang sudah terpasang.
+The **Hotspot -> Queues** page shows all simple queues and detects four causes
+of limits appearing to be "broken": target still placeholder `192.0.2.1/32`,
+active `fasttrack-connection` rule, profile/voucher still using `rate-limit`
+while binding queues are active, and byte/uptime quota exhausted but session
+still connected. Placeholder targets can be fixed through **Run auto-sync**;
+sessions with exhausted quota can be disconnected from this page. The other two
+symptoms use guidance because they involve router/profile configuration. Fix
+actions do not change installed scripts or schedules.
 
-Pemeriksaan kedaluwarsa dan cleanup berjalan hanya saat NTP sinkron. Pada
-RouterOS 6, skrip memakai `last-update-from` sebagai cadangan status sinkron dan
-menghitung UTC dari `/system clock get` karena `:timestamp` tidak tersedia.
-Pada RouterOS 7, skrip memakai `:timestamp` langsung. Format `start-date` jadwal
-juga disesuaikan: `dec/31/2026` untuk ROS6 dan `2026-12-31` untuk ROS7. Gunakan
-**Pasang ulang** untuk menerapkan versi terbaru pada script dan jadwal yang sudah
-terpasang. Opsi ini mengganti penyesuaian pada script dan jadwal ZhaaMon yang
-dikelola aplikasi. Simpan ulang profil untuk memperbarui skrip `on-login` bawaan
-ZhaaMon.
+Expiry checks and cleanup run only when NTP is synced. On RouterOS 6, scripts
+use `last-update-from` as a sync status fallback and calculate UTC from
+`/system clock get` because `:timestamp` is not available. On RouterOS 7,
+scripts use `:timestamp` directly. The schedule `start-date` format is also
+adapted: `dec/31/2026` for ROS6 and `2026-12-31` for ROS7. Use **Reinstall** to
+apply the latest version to installed scripts and schedules. This option
+replaces customizations in app-managed ZhaaMon scripts and schedules. Save the
+profile again to update ZhaaMon's default `on-login` script.
 
 ## API Endpoints
 
-Endpoint yang membaca atau mengubah konfigurasi RouterOS memakai router yang dipilih.
+Endpoints that read or change RouterOS configuration use the selected router.
 
-Respons galat memiliki `error`, `code`, opsional `hint`, dan `i18n` berupa
-`{key, params}`. Respons status router, setup ZhaaMon, dan auto-sync limit juga
-dapat memiliki `warnings_i18n` atau `catatan_i18n`. Field array ini sejajar
-dengan array teks lama. UI memakai key bila dikenal, lalu jatuh ke teks lama bila
-key tidak tersedia.
+Error responses have `error`, `code`, optional `hint`, and `i18n` as
+`{key, params}`. Router status, ZhaaMon setup, and limit auto-sync responses may
+also have `warnings_i18n` or `catatan_i18n`. These array fields align by index
+with old text arrays. The UI uses the key when known, then falls back to old
+text when the key is unavailable.
 
 ### Router
-- `GET /api/routers` - List semua router
-- `POST /api/routers` - Tambah router baru
+- `GET /api/routers` - List all routers
+- `POST /api/routers` - Add a new router
 - `PUT /api/routers/{id}` - Update router
-- `DELETE /api/routers/{id}` - Hapus router
-- `POST /api/routers/{id}/status` - Status router
+- `DELETE /api/routers/{id}` - Delete router
+- `POST /api/routers/{id}/status` - Router status
 
 ### Profiles
-- `GET /api/routers/{id}/hotspot/profiles` - List profil
-- `POST /api/routers/{id}/hotspot/profiles` - Tambah profil
-- `POST /api/routers/{id}/hotspot/profiles/{pid}` - Update profil
-- `DELETE /api/routers/{id}/hotspot/profiles/{pid}` - Hapus profil
+- `GET /api/routers/{id}/hotspot/profiles` - List profiles
+- `POST /api/routers/{id}/hotspot/profiles` - Add profile
+- `POST /api/routers/{id}/hotspot/profiles/{pid}` - Update profile
+- `DELETE /api/routers/{id}/hotspot/profiles/{pid}` - Delete profile
 
 ### Vouchers
-- `POST /api/routers/{id}/hotspot/vouchers` - Buat voucher batch
+- `POST /api/routers/{id}/hotspot/vouchers` - Create voucher batch
 
-Jika batch berhenti setelah sebagian voucher dibuat atau hasil penambahan
-terakhir belum pasti, respons memuat `ok: false`, `requested`, `count`,
-`vouchers` yang sudah dikonfirmasi, dan `failure`. Jika ada
-`failure.unconfirmed_code`, periksa kode tersebut di router sebelum mengulang.
+If a batch stops after some vouchers were created or the last add result is
+uncertain, the response contains `ok: false`, `requested`, `count`,
+confirmed `vouchers`, and `failure`. If there is
+`failure.unconfirmed_code`, check that code on the router before retrying.
 
 ### Users
-- `GET /api/routers/{id}/hotspot/users` - List user terdaftar
-- `GET /api/routers/{id}/hotspot/active` - List sesi aktif
-- `POST /api/routers/{id}/hotspot/users` - Tambah user
-- `DELETE /api/routers/{id}/hotspot/users/{uid}` - Hapus user
+- `GET /api/routers/{id}/hotspot/users` - List registered users
+- `GET /api/routers/{id}/hotspot/active` - List active sessions
+- `POST /api/routers/{id}/hotspot/users` - Add user
+- `DELETE /api/routers/{id}/hotspot/users/{uid}` - Delete user
 
 ### Queues
-- `GET /api/routers/{id}/queues` - Daftar simple queue, ringkasan, dan temuan penyebab limit tidak berlaku (baca saja)
+- `GET /api/routers/{id}/queues` - List simple queues, summary, and findings for limits not applying (read-only)
 
 ### System
-- `GET /api/routers/{id}/system/ntp-client` - Status klien dan daftar server NTP
-- `PUT /api/routers/{id}/system/ntp-client` - Aktifkan atau nonaktifkan klien NTP
-- `POST /api/routers/{id}/system/ntp-client/servers` - Tambah server NTP statis
-- `PUT /api/routers/{id}/system/ntp-client/servers/{sid}` - Ubah alamat atau status server statis
-- `DELETE /api/routers/{id}/system/ntp-client/servers/{sid}` - Hapus server statis
-- `GET /api/system/voucher-expiry-template` - Ambil template script kedaluwarsa yang juga dipakai installer
-- `GET /api/routers/{id}/system/scripts` - List script
-- `POST /api/routers/{id}/system/scripts/{sid}/run` - Run script manual
-- `GET /api/routers/{id}/system/scheduler` - List jadwal
-- `POST /api/routers/{id}/system/setup-zhaamon` - Setup skema kadaluarsa otomatis
+- `GET /api/routers/{id}/system/ntp-client` - NTP client status and server list
+- `PUT /api/routers/{id}/system/ntp-client` - Enable or disable NTP client
+- `POST /api/routers/{id}/system/ntp-client/servers` - Add static NTP server
+- `PUT /api/routers/{id}/system/ntp-client/servers/{sid}` - Change static server address or status
+- `DELETE /api/routers/{id}/system/ntp-client/servers/{sid}` - Remove static server
+- `GET /api/system/voucher-expiry-template` - Get expiry script template used by installer
+- `GET /api/routers/{id}/system/scripts` - List scripts
+- `POST /api/routers/{id}/system/scripts/{sid}/run` - Run script manually
+- `GET /api/routers/{id}/system/scheduler` - List schedules
+- `POST /api/routers/{id}/system/setup-zhaamon` - Setup automatic expiry schema
 
 ## Testing
 
-Jalankan pemeriksaan sebelum menyatakan perubahan selesai:
+Run checks before declaring a change complete:
 
 ```bash
 cargo fmt --check
@@ -284,34 +297,33 @@ npm run check:assets
 npm run check:i18n
 npm run check:size
 npm run check:icons
-git diff --check   # bila memakai git
+git diff --check   # when using git
 ```
 
-Jalankan `npm install` sekali sebelum `npm run check:icons` atau `npm run icons:build`.
-Kedua perintah itu memakai `lucide-static` dari `node_modules` untuk menyusun
-sprite ikon di `static/index.html`. Aplikasi sendiri tidak memuat paket itu.
-Kredit dan lisensi ikon ada di `THIRD_PARTY_NOTICES.md`.
+Run `npm install` once before `npm run check:icons` or `npm run icons:build`.
+Those commands use `lucide-static` from `node_modules` to build the icon sprite
+in `static/index.html`. The app itself does not load that package.
+Icon credit and licenses are in `THIRD_PARTY_NOTICES.md`.
 
-`cargo test` menjalankan 119 test unit dan 8 test integrasi, termasuk
-`tests/demo_features` yang menelusuri alur baca/tulis semua fitur pada demo
-RouterOS 6 dan RouterOS 7. Dua test router fisik tetap ignored. `npm test`
-menjalankan 95 test JavaScript tanpa dependency runtime. `node --check` juga
-dijalankan pada semua berkas `static/js/*.js`.
+`cargo test` runs 119 unit tests and 8 integration tests, including
+`tests/demo_features` which walks read/write flows for all features on RouterOS
+6 and RouterOS 7 demos. Two physical router tests remain ignored. `npm test`
+runs 95 JavaScript tests with no runtime dependency. `node --check` is also run
+on all `static/js/*.js` files.
 
-Daftar 36 langkah klik manual ada di `docs/quality/click-through.md`. Semua
-langkah dijalankan pada 2026-12-02 di Chromium headless untuk locale ID dan EN
-dengan server demo terisolasi; hasilnya 36/36 PASS per locale. Ikon launcher
-pada perangkat Android fisik dan pembaca layar nyata tidak tersedia di
-lingkungan ini, jadi keduanya dicatat terbuka dan tidak diklaim. Bukti otomatis
-tiap fase ada di `docs/quality/phase-1.md` sampai `docs/quality/phase-6.md`
-beserta bukti pasca-Fase 7. Status gate akhir ada di
-`docs/quality/final-gate.md`. Bukti sistem ikon ada di
-`docs/quality/icon-system.md`. Bukti warna primary dan sidebar ada di
-`docs/quality/sidebar-primary.md`.
+The 36-step manual click list is in `docs/quality/click-through.md`. All steps
+were run on 2026-12-02 in Chromium headless for ID and EN locales with isolated
+demo servers; result is 36/36 PASS per locale. Launcher icon on a real Android
+device and real screen reader are not available in this environment, so both are
+recorded as open and not claimed. Automatic evidence for each phase is in
+`docs/quality/phase-1.md` through `docs/quality/phase-6.md` plus post-Phase 7
+evidence. Final gate status is in `docs/quality/final-gate.md`. Icon system
+evidence is in `docs/quality/icon-system.md`. Primary color and sidebar evidence
+is in `docs/quality/sidebar-primary.md`.
 
 ## Development
 
-### Struktur Proyek
+### Project Structure
 
 ```
 src/
@@ -348,8 +360,8 @@ static/
       `-- *.test.js        - node:test unit tests
 
 scripts/
-  |-- icons.mjs           - Generator dan pemeriksa sprite ikon Lucide
-  `-- build-android.sh    - Build binary Rust untuk APK
+  |-- icons.mjs           - Lucide icon sprite generator and checker
+  `-- build-android.sh    - Build Rust binary for APK
 
 android/
   |-- app/
@@ -367,67 +379,67 @@ opt-level = "z"
 codegen-units = 1
 ```
 
-Binary size: sekitar 3.2 MB (release build dengan profil di atas)
+Binary size: about 3.2 MB (release build with the profile above)
 
 ## Security
 
-- Kredensial router hanya disimpan lokal di device. Berkas `routers.json`
-  memakai mode 0600, tetapi isinya belum dienkripsi, jadi lindungi akses ke
-  folder data perangkat. Laporan keamanan mengikuti `SECURITY.md`.
-- API-SSL (port 8729) memerlukan sidik jari SHA-256 sertifikat router. Ambil
-  sidik jari dari salinan sertifikat yang berasal dari sumber tepercaya.
-  Untuk sertifikat PEM, jalankan `openssl x509 -in router.pem -noout -fingerprint -sha256`
-  dan salin nilai setelah tanda `=` ke formulir router. Isi sidik jari untuk
-  konfigurasi TLS lama dan perbarui nilainya saat sertifikat diganti.
-- Atomic file writes mencegah data corruption
-- Input validation pada semua endpoint
+- Router credentials are stored locally on the device. The `routers.json` file
+  uses mode 0600, but its contents are not encrypted, so protect access to the
+  device data folder. Security reporting follows `SECURITY.md`.
+- API-SSL (port 8729) requires the router certificate SHA-256 fingerprint. Get
+  the fingerprint from a certificate copy obtained from a trusted source.
+  For a PEM certificate, run `openssl x509 -in router.pem -noout -fingerprint -sha256`
+  and copy the value after `=` into the router form. Fill the fingerprint for
+  old TLS configurations and update it when the certificate changes.
+- Atomic file writes prevent data corruption
+- Input validation on all endpoints
 
 ## Performance
 
-- Connection timeout: 12 detik
-- Read timeout: 20 detik (adjustable)
-- Write timeout: 20 detik
-- Request timeout: 180 detik
-- Percobaan ulang otomatis untuk operasi baca (2x)
-- Cache router status (5 detik TTL)
+- Connection timeout: 12 seconds
+- Read timeout: 20 seconds (adjustable)
+- Write timeout: 20 seconds
+- Request timeout: 180 seconds
+- Automatic retry for read operations (2x)
+- Router status cache (5 second TTL)
 
 ## Troubleshooting
 
-### Koneksi gagal ke router
+### Connection failed to router
 
-- Cek IP & port router (default: 8728)
-- Pastikan API RouterOS enabled di router
-- Verifikasi kredensial username/password
-- Cek firewall/AP isolation jika menggunakan WiFi
+- Check router IP and port (default: 8728)
+- Make sure RouterOS API is enabled on the router
+- Verify username/password credentials
+- Check firewall/AP isolation if using WiFi
 
-### Data tidak tersimpan
+### Data not saved
 
-- Untuk profil lama yang terlihat kosong dari IP baru, buka entri dengan metadata lama dan simpan profil di MikroTik.
-- Untuk masalah konfigurasi lokal, periksa izin folder data, ruang disk, dan log server.
+- For old profiles that appear empty from a new IP, open the entry with old metadata and save the profile in MikroTik.
+- For local configuration issues, check data folder permissions, disk space, and server logs.
 
-### Voucher belum kedaluwarsa
+### Voucher not expired
 
-- Periksa nilai **Masa berlaku voucher**, status NTP, dan jadwal `ZhaaMon-Voucher-Expiry`.
-- Setelah login pertama, lihat komentar user untuk memastikan `ZHAAEXP=` terisi dengan waktu yang valid. Komentar yang sudah berisi teks membuat skrip pencatat waktu melewati user itu.
-- Lihat log RouterOS melalui halaman **Log Hotspot** atau `/log print`.
+- Check **Voucher validity**, NTP status, and the `ZhaaMon-Voucher-Expiry` schedule.
+- After first login, check the user comment to make sure `ZHAAEXP=` is filled with a valid time. Comments that already contain text make the time-recording script skip that user.
+- View RouterOS logs through the **Hotspot Log** page or `/log print`.
 
-## Lisensi
+## License
 
-MIT License. Teks lengkap ada di `LICENSE`. Bebas digunakan, dimodifikasi, dan
-didistribusikan dengan tetap menyertakan pemberitahuan hak cipta.
+MIT License. Full text is in `LICENSE`. Free to use, modify, and distribute
+with the copyright notice included.
 
-## Kontribusi
+## Contributing
 
-Fork repository, buat branch, commit changes, dan buat pull request.
+Fork the repository, create a branch, commit changes, and open a pull request.
 
-## Versi
+## Version
 
-- **Versi**: 0.1.0 (sumber: `Cargo.toml`)
+- **Version**: 0.1.0 (source: `Cargo.toml`)
 - **Build**: Lite Version
 - **Updated**: 2026-12-03
 - **Changelog**: `CHANGELOG.md`
 - **Publish**: `docs/PUBLISHING.md`
-- **Gate**: lihat `docs/quality/final-gate.md`
+- **Gate**: see `docs/quality/final-gate.md`
 
 ---
 
