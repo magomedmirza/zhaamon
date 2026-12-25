@@ -36,6 +36,9 @@ impl Client {
             .map_err(|message| MtError::Tls(message.into()))?;
         let fut = async move {
             let tcp = TcpStream::connect((host.as_str(), port)).await?;
+            // API RouterOS mengirim banyak kalimat kecil. Tanpa TCP_NODELAY,
+            // Nagle + delayed ACK menambah puluhan milidetik per transaksi.
+            tcp.set_nodelay(true)?;
             let stream = if let Some(fingerprint) = fingerprint {
                 let provider = rustls::crypto::ring::default_provider();
                 let verifier = PinnedCertificate {

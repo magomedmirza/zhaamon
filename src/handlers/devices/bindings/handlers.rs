@@ -9,16 +9,16 @@ use crate::{
     handlers::{
         demo,
         devices::limit_sync::status::{script_limit_sync_lama, script_limit_sync_rusak},
-        helpers::{mt_client, mt_delete, mt_list},
+        helpers::{mt_client, mt_read_session},
     },
-    mikrotik::{FromRecord, RosBool},
+    mikrotik::{Client, RosBool},
     state::AppState,
 };
 
-use super::super::HostRow;
 use super::helpers::{
-    alamat_ip_berarti, demo_queues_binding, gabung_limit, ip_host_dari_daftar, pastikan_mac_unik,
-    queue_tunggal, queues_binding, target_ip, target_untuk_binding,
+    alamat_ip_berarti, baris_binding, baris_host, baris_queue, demo_queues_binding, gabung_limit,
+    ip_host_dari_daftar, pastikan_mac_unik, pastikan_mac_unik_client, queue_tunggal, target_ip,
+    target_untuk_binding, target_untuk_binding_client,
 };
 use super::rules::mac_normal;
 use super::{
@@ -30,39 +30,36 @@ pub async fn ip_bindings(
     State(state): State<AppState>,
     Path(id): Path<String>,
 ) -> AppResult<Json<Vec<BindingRow>>> {
-    let mut bindings = if crate::handlers::demo::is_demo(&id) {
-        demo::demo_bindings().clone()
-    } else {
-        mt_list::<BindingRow>(&state, &id, "/ip/hotspot/ip-binding/print")
-            .await?
-            .0
-    };
+    if crate::handlers::demo::is_demo(&id) {
+        let mut bindings = demo::demo_bindings().clone();
+        let hosts = demo::demo_hosts().clone();
+        for b in bindings.iter_mut() {
+            if !alamat_ip_berarti(&b.address) {
+                b.ip_aktif = ip_host_dari_daftar(&hosts, &b.mac);
+            }
+        }
+        gabung_limit(&mut bindings, &demo_queues_binding());
+        return Ok(Json(bindings));
+    }
+
+    // Satu koneksi untuk binding + host + queue. Dulu ketiganya membuka
+    // connect/login sendiri-sendiri; di router kelas kecil itu yang membuat
+    // halaman terasa lambat konsisten.
+    let (mut bindings, hosts, queues) = mt_read_session(&state, &id, |mut client| async move {
+        let bindings = baris_binding(&mut client).await?;
+        let hosts = baris_host(&mut client).await.unwrap_or_default();
+        let queues = baris_queue(&mut client).await.unwrap_or_default();
+        Ok((bindings, hosts, queues))
+    })
+    .await?;
 
     // Binding MAC-only tidak punya `address` di RouterOS. Ambil IP dari tabel
-    // host sekali saja (lighter untuk hAP lite), lalu kirim sebagai `ip_aktif`.
-    // Bila perangkat offline, tidak ada host cocok -> UI menampilkan `-`.
-    let hosts = if crate::handlers::demo::is_demo(&id) {
-        demo::demo_hosts().clone()
-    } else {
-        mt_list::<HostRow>(&state, &id, "/ip/hotspot/host/print")
-            .await
-            .ok()
-            .map(|r| r.0)
-            .unwrap_or_default()
-    };
+    // host, lalu kirim sebagai `ip_aktif`. Perangkat offline -> `-` di UI.
     for b in bindings.iter_mut() {
         if !alamat_ip_berarti(&b.address) {
             b.ip_aktif = ip_host_dari_daftar(&hosts, &b.mac);
         }
     }
-
-    // Queue boleh gagal dibaca (user API terbatas): binding tetap tampil,
-    // kolom limit saja yang kosong - jangan sampai halaman IP binding mati.
-    let queues = if crate::handlers::demo::is_demo(&id) {
-        demo_queues_binding()
-    } else {
-        queues_binding(&state, &id).await.unwrap_or_default()
-    };
     gabung_limit(&mut bindings, &queues);
     Ok(Json(bindings))
 }
@@ -104,32 +101,51 @@ pub(crate) async fn pasang_limit(
     disabled: RosBool,
     max: &str,
 ) -> AppResult<()> {
-    let nama = nama_queue(mac);
-    let tag = tag_queue(mac);
     if crate::handlers::demo::is_demo(rid) {
-        let mut queues = demo::demo_binding_queues();
-        let lama = periksa_queue_limit(&queues, bid, mac, target)?;
-        if let Some(id) = lama.map(|q| q.id.clone()) {
-            if let Some(q) = queues.iter_mut().find(|q| q.id == id) {
-                q.target = target.into();
-                q.max_limit = max.into();
-                q.disabled = disabled;
-                q.comment = tag;
-            }
-        } else {
-            queues.push(BindingQueueRow {
-                id: demo::next_demo_id("q"),
-                name: nama,
-                target: target.into(),
-                max_limit: max.into(),
-                comment: tag,
-                disabled,
-            });
-        }
-        return Ok(());
+        return pasang_limit_demo(bid, mac, target, disabled, max);
     }
-
     let mut client = mt_client(state, rid).await?;
+    pasang_limit_client(&mut client, bid, mac, target, disabled, max).await
+}
+
+fn pasang_limit_demo(
+    bid: &str,
+    mac: &str,
+    target: &str,
+    disabled: RosBool,
+    max: &str,
+) -> AppResult<()> {
+    let mut queues = demo::demo_binding_queues();
+    let lama = periksa_queue_limit(&queues, bid, mac, target)?;
+    if let Some(id) = lama.map(|q| q.id.clone()) {
+        if let Some(q) = queues.iter_mut().find(|q| q.id == id) {
+            q.target = target.into();
+            q.max_limit = max.into();
+            q.disabled = disabled;
+            q.comment = tag_queue(mac);
+        }
+    } else {
+        queues.push(BindingQueueRow {
+            id: demo::next_demo_id("q"),
+            name: nama_queue(mac),
+            target: target.into(),
+            max_limit: max.into(),
+            comment: tag_queue(mac),
+            disabled,
+        });
+    }
+    Ok(())
+}
+
+/// Versi [`pasang_limit`] yang memakai koneksi yang sudah dibuka.
+pub(crate) async fn pasang_limit_client(
+    client: &mut Client,
+    bid: &str,
+    mac: &str,
+    target: &str,
+    disabled: RosBool,
+    max: &str,
+) -> AppResult<()> {
     let scripts = client.comm_read("/system/script/print", &[]).await?;
     if scripts.iter().any(|row| {
         row.get("name") == Some(NAMA_SYNC_LIMIT)
@@ -142,9 +158,10 @@ pub(crate) async fn pasang_limit(
     }) {
         return Err(AppError::conflict("Pilih Aktifkan dukungan tag MAC di halaman IP Binding sebelum menyimpan limit bandwidth."));
     }
-    let rows = client.comm_read("/queue/simple/print", &[]).await?;
-    let queues: Vec<_> = rows.iter().map(BindingQueueRow::from_record).collect();
+    let queues = baris_queue(client).await?;
     let lama = periksa_queue_limit(&queues, bid, mac, target)?;
+    let nama = nama_queue(mac);
+    let tag = tag_queue(mac);
     let mut params = vec![
         ("target", target),
         ("max-limit", max),
@@ -154,7 +171,7 @@ pub(crate) async fn pasang_limit(
     if let Some(q) = lama {
         client.set("/queue/simple/set", &q.id, &params).await?;
     } else {
-        params.push(("name", &nama));
+        params.push(("name", nama.as_str()));
         client.add("/queue/simple/add", &params).await?;
     }
     Ok(())
@@ -207,34 +224,42 @@ pub(crate) async fn hapus_limit(
     rid: &str,
     binding: &BindingRow,
 ) -> AppResult<()> {
-    let queues = daftar_queue_binding(state, rid).await?;
+    if crate::handlers::demo::is_demo(rid) {
+        let queues = demo_queues_binding();
+        if let Some(q) = queue_tunggal(&queues, &binding.id, &binding.mac)? {
+            if q.comment == tag_queue(&binding.id) {
+                let target =
+                    target_untuk_binding(state, rid, &binding.address, &binding.mac).await?;
+                periksa_target_legacy(Some(q), &binding.id, &target)?;
+            }
+            if let Some(mac) = mac_normal(&binding.mac) {
+                if q.comment.eq_ignore_ascii_case(&tag_queue(&mac)) {
+                    pastikan_mac_unik(state, rid, &binding.id, &mac).await?;
+                }
+            }
+            demo::demo_binding_queues().retain(|row| row.id != q.id);
+        }
+        return Ok(());
+    }
+    let mut client = mt_client(state, rid).await?;
+    hapus_limit_client(&mut client, binding).await
+}
+
+/// Versi [`hapus_limit`] yang memakai koneksi yang sudah dibuka.
+pub(crate) async fn hapus_limit_client(client: &mut Client, binding: &BindingRow) -> AppResult<()> {
+    let queues = baris_queue(client).await?;
     if let Some(q) = queue_tunggal(&queues, &binding.id, &binding.mac)? {
         if q.comment == tag_queue(&binding.id) {
-            let target = target_untuk_binding(state, rid, &binding.address, &binding.mac).await?;
+            let target =
+                target_untuk_binding_client(client, &binding.address, &binding.mac).await?;
             periksa_target_legacy(Some(q), &binding.id, &target)?;
         }
         if let Some(mac) = mac_normal(&binding.mac) {
             if q.comment.eq_ignore_ascii_case(&tag_queue(&mac)) {
-                pastikan_mac_unik(state, rid, &binding.id, &mac).await?;
+                pastikan_mac_unik_client(client, &binding.id, &mac).await?;
             }
         }
-        if crate::handlers::demo::is_demo(rid) {
-            demo::demo_binding_queues().retain(|row| row.id != q.id);
-        } else {
-            mt_delete(state, rid, "/queue/simple/remove", &q.id).await?;
-        }
+        client.remove("/queue/simple/remove", &q.id).await?;
     }
     Ok(())
-}
-
-pub(crate) async fn daftar_queue_binding(
-    state: &AppState,
-    rid: &str,
-) -> AppResult<Vec<BindingQueueRow>> {
-    if crate::handlers::demo::is_demo(rid) {
-        return Ok(demo_queues_binding());
-    }
-    queues_binding(state, rid)
-        .await
-        .map_err(|e| e.with_context("Gagal memeriksa queue limit binding"))
 }

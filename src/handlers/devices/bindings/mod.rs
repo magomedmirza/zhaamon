@@ -1,6 +1,7 @@
 pub(crate) mod handlers;
 pub(crate) mod helpers;
 pub(crate) mod mutate;
+pub(crate) mod update;
 pub(crate) use crate::services::bindings as rules;
 
 pub use handlers::{default_binding_type, ip_bindings, IpBindingReq};

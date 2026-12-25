@@ -8,17 +8,19 @@ use crate::{
     error::{AppError, AppJson, AppResult},
     handlers::{
         demo,
-        helpers::{ok, OkResponse},
+        helpers::{mt_client, mt_read_session, ok, OkResponse},
     },
     state::AppState,
 };
 
-use super::bindings::handlers::{hapus_limit, pasang_limit};
-use super::bindings::helpers::{
-    cari_binding, demo_queues_binding, max_limit, pastikan_mac_unik, pecah_limit, queue_binding,
-    queues_binding, target_untuk_binding,
+use super::bindings::handlers::{
+    hapus_limit, hapus_limit_client, pasang_limit, pasang_limit_client,
 };
-use super::bindings::mutate::binding_row;
+use super::bindings::helpers::{
+    baris_queue, cari_binding_client, demo_queues_binding, max_limit, pastikan_mac_unik,
+    pastikan_mac_unik_client, pecah_limit, queue_binding, target_untuk_binding,
+    target_untuk_binding_client,
+};
 use super::bindings::rules::{mac_untuk_queue, BINDING_WRITE};
 use super::bindings::{BindingQueueRow, BindingRow};
 
@@ -84,8 +86,17 @@ pub async fn get_binding_limit(
         let binding = binding_demo(&bid)?;
         return Ok(Json(limit_dari(&binding, &demo_queues_binding())));
     }
-    let binding = cari_binding(&state, &id, &bid).await?;
-    let queues = queues_binding(&state, &id).await?;
+    // Satu koneksi untuk binding + queue.
+    let bid_awal = bid.clone();
+    let (binding, queues) = mt_read_session(&state, &id, move |mut client| {
+        let bid = bid_awal.clone();
+        async move {
+            let binding = cari_binding_client(&mut client, &bid).await?;
+            let queues = baris_queue(&mut client).await?;
+            Ok((binding, queues))
+        }
+    })
+    .await?;
     Ok(Json(limit_dari(&binding, &queues)))
 }
 
@@ -102,13 +113,23 @@ pub async fn set_binding_limit(
         ));
     }
     let max = max_limit(&req.limit_down, &req.limit_up)?;
-    let binding = binding_row(&state, &id, &bid)
-        .await?
-        .ok_or_else(|| AppError::not_found("IP binding tidak ditemukan"))?;
+
+    if crate::handlers::demo::is_demo(&id) {
+        let binding = binding_demo(&bid)?;
+        let mac = mac_untuk_queue(&binding.mac)?;
+        pastikan_mac_unik(&state, &id, &bid, &mac).await?;
+        let target = target_untuk_binding(&state, &id, &binding.address, &mac).await?;
+        pasang_limit(&state, &id, &bid, &mac, &target, binding.disabled, &max).await?;
+        return Ok(ok());
+    }
+
+    // Satu koneksi untuk baca binding, cek MAC, cari target, dan tulis queue.
+    let mut client = mt_client(&state, &id).await?;
+    let binding = cari_binding_client(&mut client, &bid).await?;
     let mac = mac_untuk_queue(&binding.mac)?;
-    pastikan_mac_unik(&state, &id, &bid, &mac).await?;
-    let target = target_untuk_binding(&state, &id, &binding.address, &mac).await?;
-    pasang_limit(&state, &id, &bid, &mac, &target, binding.disabled, &max).await?;
+    pastikan_mac_unik_client(&mut client, &bid, &mac).await?;
+    let target = target_untuk_binding_client(&mut client, &binding.address, &mac).await?;
+    pasang_limit_client(&mut client, &bid, &mac, &target, binding.disabled, &max).await?;
     Ok(ok())
 }
 
@@ -118,9 +139,13 @@ pub async fn delete_binding_limit(
     Path((id, bid)): Path<(String, String)>,
 ) -> AppResult<Json<OkResponse>> {
     let _guard = BINDING_WRITE.lock().await;
-    let binding = binding_row(&state, &id, &bid)
-        .await?
-        .ok_or_else(|| AppError::not_found("IP binding tidak ditemukan"))?;
-    hapus_limit(&state, &id, &binding).await?;
+    if crate::handlers::demo::is_demo(&id) {
+        let binding = binding_demo(&bid)?;
+        hapus_limit(&state, &id, &binding).await?;
+        return Ok(ok());
+    }
+    let mut client = mt_client(&state, &id).await?;
+    let binding = cari_binding_client(&mut client, &bid).await?;
+    hapus_limit_client(&mut client, &binding).await?;
     Ok(ok())
 }

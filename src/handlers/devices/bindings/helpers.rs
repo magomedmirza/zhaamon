@@ -4,7 +4,7 @@ use crate::{
         demo,
         helpers::{mt_list, mt_rows},
     },
-    mikrotik::FromRecord,
+    mikrotik::{Client, FromRecord},
     state::AppState,
 };
 
@@ -51,6 +51,66 @@ pub(crate) async fn target_untuk_binding(
     }
 }
 
+/// Baca semua IP binding pada koneksi yang sudah dibuka.
+pub(crate) async fn baris_binding(client: &mut Client) -> AppResult<Vec<BindingRow>> {
+    let rows = client
+        .comm_read("/ip/hotspot/ip-binding/print", &[])
+        .await?;
+    Ok(rows.iter().map(BindingRow::from_record).collect())
+}
+
+/// Baca tabel host hotspot pada koneksi yang sudah dibuka.
+pub(crate) async fn baris_host(client: &mut Client) -> AppResult<Vec<HostRow>> {
+    let rows = client.comm_read("/ip/hotspot/host/print", &[]).await?;
+    Ok(rows.iter().map(HostRow::from_record).collect())
+}
+
+/// Baca simple queue pada koneksi yang sudah dibuka.
+pub(crate) async fn baris_queue(client: &mut Client) -> AppResult<Vec<BindingQueueRow>> {
+    let rows = client.comm_read("/queue/simple/print", &[]).await?;
+    Ok(rows.iter().map(BindingQueueRow::from_record).collect())
+}
+
+/// Versi [`target_untuk_binding`] yang memakai koneksi yang sudah dibuka.
+/// Dipakai handler supaya satu aksi binding tidak perlu login berulang.
+pub(crate) async fn target_untuk_binding_client(
+    client: &mut Client,
+    address: &str,
+    mac: &str,
+) -> AppResult<String> {
+    if alamat_ip_berarti(address) {
+        return target_ip(address);
+    }
+    if mac.trim().is_empty() || mac.trim() == "-" {
+        return Err(AppError::validation(
+            "Binding ini belum punya MAC maupun alamat IP",
+        ));
+    }
+    let hosts = baris_host(client).await?;
+    match ip_host_dari_daftar(&hosts, mac) {
+        Some(ip) => target_ip(&ip),
+        None => Ok(TARGET_PLACEHOLDER.to_string()),
+    }
+}
+
+/// Ambil satu binding dari koneksi yang sudah dibuka (404 bila tidak ada).
+pub(crate) async fn cari_binding_client(client: &mut Client, bid: &str) -> AppResult<BindingRow> {
+    baris_binding(client)
+        .await?
+        .into_iter()
+        .find(|b| b.id == bid)
+        .ok_or_else(|| AppError::not_found(format!("IP binding {bid} tidak ditemukan")))
+}
+
+/// Versi [`pastikan_mac_unik`] yang memakai koneksi yang sudah dibuka.
+pub(crate) async fn pastikan_mac_unik_client(
+    client: &mut Client,
+    bid: &str,
+    mac: &str,
+) -> AppResult<()> {
+    super::rules::check_mac(client, bid, mac).await
+}
+
 pub(crate) use super::rules::{queue_binding, queue_tunggal};
 pub(crate) async fn pastikan_mac_unik(
     state: &AppState,
@@ -87,14 +147,4 @@ pub(crate) async fn queues_binding(state: &AppState, rid: &str) -> AppResult<Vec
 
 pub(crate) fn demo_queues_binding() -> Vec<BindingQueueRow> {
     demo::demo_binding_queues().clone()
-}
-
-/// Ambil satu binding (atau 404) - dipakai endpoint limit supaya target queue
-/// selalu diambil dari data binding terbaru di router.
-pub(crate) async fn cari_binding(state: &AppState, rid: &str, bid: &str) -> AppResult<BindingRow> {
-    let rows = mt_rows(state, rid, "/ip/hotspot/ip-binding/print").await?;
-    rows.iter()
-        .map(BindingRow::from_record)
-        .find(|b| b.id == bid)
-        .ok_or_else(|| AppError::not_found(format!("IP binding {bid} tidak ditemukan")))
 }
